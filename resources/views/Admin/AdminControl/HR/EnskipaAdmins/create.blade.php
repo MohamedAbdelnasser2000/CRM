@@ -1,0 +1,254 @@
+@extends('layouts.Dashboard')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('HR.manager.dashboard', ['locale' => app()->getLocale()]) }}">{{ __('hr.HRDashboard') }}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('HR.manager.Admins.index') }}">{{ __('hr.ManagersAndTeamLeads') }}</a>
+    </li>
+    <li class="breadcrumb-item active">{{ __('hr.AddNewManager') }}</li>
+@endsection
+
+@section('content')
+<div class="app-content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">{{ __('hr.AddNewManager') }}</h3>
+                        <div class="card-tools">
+                            <a href="{{ route('HR.manager.Admins.index') }}" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> {{ __('hr.BackToList') }}
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        @if ($errors->any())
+                            <div class="alert alert-danger alert-dismissible">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ __($error) }}</li>
+                                    @endforeach
+                                </ul>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        @endif
+
+                        <form action="{{ route('HR.manager.Admins.store') }}" method="POST" enctype="multipart/form-data" id="adminForm">
+                            @csrf
+
+                            <!-- الاسم الكامل -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('hr.FullName') }} *</label>
+                                    <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
+                                           value="{{ old('name') }}" required>
+                                    @error('name')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- البريد الإلكتروني للتسجيل والتنبيهات -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('hr.LoginEmail') }} *</label>
+                                    <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
+                                           value="{{ old('email') }}" required>
+                                    @error('email')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <small class="form-text text-muted">
+                                        {{ __('hr.EmailUsedForSystemLogin') }}
+                                    </small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('hr.NotificationEmail') }} *</label>
+                                    <input type="email" name="emailnotifi" class="form-control @error('emailnotifi') is-invalid @enderror"
+                                           value="{{ old('emailnotifi', old('email')) }}" required>
+                                    @error('emailnotifi')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <small class="form-text text-muted">
+                                        {{ __('hr.EmailUsedForNotifications') }}
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- الهاتف -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('hr.Phone') }} *</label>
+                                    <input type="text" name="phone" class="form-control @error('phone') is-invalid @enderror"
+                                           value="{{ old('phone') }}" required>
+                                    @error('phone')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- الجنس -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('hr.Gender') }} *</label>
+                                    <select name="gender" class="form-select @error('gender') is-invalid @enderror" required>
+                                        <option value="">{{ __('hr.SelectGender') }}</option>
+                                        <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>
+                                            {{ __('hr.Male') }}
+                                        </option>
+                                        <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>
+                                            {{ __('hr.Female') }}
+                                        </option>
+                                    </select>
+                                    @error('gender')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- نوع الحساب (Admin/Staff) -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('hr.AccountType') }} *</label>
+                                    <select name="position" class="form-select @error('position') is-invalid @enderror" required>
+                                        <option value="">{{ __('hr.SelectAccountType') }}</option>
+                                        <option value="admin" {{ old('position') == 'admin' ? 'selected' : '' }}>
+                                            {{ __('hr.Admin') }}
+                                        </option>
+                                        <option value="staff" {{ old('position') == 'staff' ? 'selected' : '' }}>
+                                            {{ __('hr.Staff') }}
+                                        </option>
+                                    </select>
+                                    @error('position')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <small class="form-text text-muted">
+                                        {{ __('hr.AccountTypeDescription') }}
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- كلمة المرور -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('hr.Password') }} *</label>
+                                    <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required>
+                                    @error('password')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <small class="form-text text-muted">
+                                        {{ __('hr.PasswordRequirements') }}
+                                    </small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('hr.ConfirmPassword') }} *</label>
+                                    <input type="password" name="password_confirmation" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <!-- الصورة الشخصية -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">{{ __('hr.Avatar') }} ({{ __('hr.Optional') }})</label>
+                                    <input type="file" name="avatar" class="form-control @error('avatar') is-invalid @enderror"
+                                           accept="image/*">
+                                    @error('avatar')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <!-- حالة الحساب -->
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="is_active" id="is_active"
+                                               value="1" {{ old('is_active', true) ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="is_active">
+                                            {{ __('hr.ActiveAccount') }}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- الأدوار -->
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">{{ __('hr.AssignRoles') }} *</label>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @forelse($roles as $role)
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" 
+                                                       name="roles[]" 
+                                                       value="{{ $role->id }}"
+                                                       id="role_{{ $role->id }}"
+                                                       {{ in_array($role->id, old('roles', [])) ? 'checked' : '' }}>
+                                                <label class="form-check-label" for="role_{{ $role->id }}">
+                                                    {{ $role->name }}
+                                                </label>
+                                            </div>
+                                        @empty
+                                            <div class="alert alert-warning">
+                                                {{ __('hr.NoManagerRolesAvailable') }}
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                    @error('roles')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                    <small class="form-text text-muted">
+                                        {{ __('hr.AssignAtLeastOneRole') }}
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- الإجراءات -->
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{{ route('HR.manager.Admins.index') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> {{ __('hr.Cancel') }}
+                                </a>
+                                <button type="submit" class="btn btn-primary" id="submitBtn">
+                                    <i class="fas fa-plus-circle"></i> {{ __('hr.CreateManager') }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('styles')
+<style>
+.form-check-inline {
+    margin-right: 1rem;
+}
+.alert-warning {
+    padding: 0.5rem 1rem;
+    margin-bottom: 1rem;
+}
+</style>
+@endpush
+
+@push('scripts')
+<script>
+// تحسين تجربة المستخدم
+document.getElementById('adminForm').addEventListener('submit', function() {
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> {{ __('hr.Creating...') }}';
+});
+
+// مزامنة بريد التنبيهات مع بريد التسجيل إذا كان فارغًا
+document.querySelector('input[name="email"]').addEventListener('change', function() {
+    const notificationEmail = document.querySelector('input[name="emailnotifi"]');
+    if (!notificationEmail.value) {
+        notificationEmail.value = this.value;
+    }
+});
+</script>
+@endpush

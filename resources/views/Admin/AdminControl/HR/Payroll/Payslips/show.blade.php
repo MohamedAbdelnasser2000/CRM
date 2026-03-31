@@ -1,0 +1,701 @@
+@extends('layouts.Dashboard')
+
+@section('breadcrumbs')
+    <li class="breadcrumb-item">
+        <a href="{{ route('HR.manager.dashboard', ['locale' => app()->getLocale()]) }}">{{ __('HR.HRDashboard') }}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ route('HR.manager.payroll.payslips.index') }}">{{ __('HR.Payslips') }}</a>
+    </li>
+    <li class="breadcrumb-item active">{{ __('HR.PayslipDetails') }}</li>
+@endsection
+
+@section('content')
+<div class="app-content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                
+                <!-- Header Card -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-file-invoice me-2 text-primary"></i>
+                            {{ __('HR.PayslipDetails') }}
+                        </h3>
+                        <div class="card-tools">
+                            <a href="{{ route('HR.manager.payroll.payslips.index') }}" class="btn btn-secondary btn-sm me-2">
+                                <i class="fas fa-list"></i> {{ __('HR.BackToList') }}
+                            </a>
+                            @if(Auth::guard('admin')->user()->hasPermission('print_payslip'))
+                                <a href="{{ route('HR.manager.payroll.payslips.print', $payslip->id) }}" class="btn btn-info btn-sm me-2" target="_blank">
+                                    <i class="fas fa-print"></i> {{ __('HR.Print') }}
+                                </a>
+                            @endif
+                            @if(Auth::guard('admin')->user()->hasPermission('approve_payslip') && $payslip->status === 'draft')
+                                <form action="{{ route('HR.manager.payroll.payslips.approve', $payslip->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('{{ __('HR.ConfirmApprovePayslip') }}')">
+                                        <i class="fas fa-check"></i> {{ __('HR.Approve') }}
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee Header Banner -->
+                <div class="card mb-4">
+                    <div class="card-body text-center py-4">
+                        <div class="d-flex justify-content-center align-items-center mb-3">
+                            @if($payslip->staff?->avatar)
+                                <img src="{{ asset('storage/' . $payslip->staff->avatar) }}" 
+                                     class="rounded-circle me-3 border border-3 border-primary" 
+                                     width="80" height="80" 
+                                     alt="{{ $payslip->staff->first_name }}">
+                            @else
+                                <div class="bg-primary rounded-circle me-3 d-flex align-items-center justify-content-center text-white border border-3 border-light" 
+                                     style="width: 80px; height: 80px; font-size: 32px;">
+                                    {{ mb_substr($payslip->staff?->first_name ?? '?', 0, 1) }}
+                                </div>
+                            @endif
+                            <div class="text-start">
+                                <h2 class="mb-1 fw-bold">{{ $payslip->staff?->first_name }} {{ $payslip->staff?->last_name }}</h2>
+                                @if($payslip->staff?->employee_number)
+                                    <span class="badge bg-secondary">#{{ $payslip->staff->employee_number }}</span>
+                                @endif
+                                @if($payslip->staff?->department)
+                                    <br><small class="text-muted">{{ $payslip->staff->department->name_ar ?? $payslip->staff->department->name_en }}</small>
+                                @endif
+                                @if($payslip->structure?->frequency_label)
+                                    <br><small class="text-muted">{{ $payslip->structure->frequency_label }}</small>
+                                @endif
+                            </div>
+                        </div>
+                        
+                        <!-- Status Badge -->
+                        @php
+                            $statusBadges = [
+                                'draft' => ['class' => 'bg-warning text-dark', 'icon' => 'fa-pen', 'label' => __('HR.Draft')],
+                                'approved' => ['class' => 'bg-info', 'icon' => 'fa-check', 'label' => __('HR.Approved')],
+                                'paid' => ['class' => 'bg-success', 'icon' => 'fa-money-bill', 'label' => __('HR.Paid')],
+                                'cancelled' => ['class' => 'bg-danger', 'icon' => 'fa-times', 'label' => __('HR.Cancelled')],
+                            ];
+                            $statusInfo = $statusBadges[$payslip->status] ?? ['class' => 'bg-secondary', 'icon' => 'fa-circle', 'label' => $payslip->status];
+                        @endphp
+                        <div class="d-flex justify-content-center gap-2 flex-wrap">
+                            <span class="badge {{ $statusInfo['class'] }} fs-6 px-3 py-2">
+                                <i class="fas {{ $statusInfo['icon'] }} me-1"></i>
+                                {{ $statusInfo['label'] }}
+                            </span>
+                            @if($payslip->cycle)
+                                <span class="badge bg-primary fs-6 px-3 py-2">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ $payslip->cycle->name }}
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payslip Summary Card -->
+                <div class="card border-primary mb-4">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-file-invoice me-2"></i>
+                            {{ __('HR.PayslipSummary') }}
+                        </h5>
+                        <span class="badge bg-light text-primary">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ $startDate?->format('d/m/Y') }} - {{ $endDate?->format('d/m/Y') }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Main Summary Row -->
+                        <div class="row mb-4 pb-3 border-bottom">
+                            <div class="col-md-3">
+                                <strong class="d-block text-muted small">{{ __('HR.CycleName') }}</strong>
+                                <span class="fw-semibold">{{ $payslip->cycle?->name ?? '-' }}</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong class="d-block text-muted small">{{ __('HR.GrossSalary') }}</strong>
+                                <span class="fw-semibold">{{ number_format($payslip->gross_salary ?? 0, 2) }} {{ __('HR.EGP') }}</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong class="d-block text-muted small">{{ __('HR.TotalDeductions') }}</strong>
+                                <span class="text-danger fw-semibold">-{{ number_format($payslip->total_deductions ?? 0, 2) }} {{ __('HR.EGP') }}</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong class="d-block text-muted small">{{ __('HR.NetSalary') }}</strong>
+                                <span class="badge bg-success fs-6">{{ number_format($payslip->net_salary ?? 0, 2) }} {{ __('HR.EGP') }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Detailed Financial Breakdown Tabs -->
+                        <ul class="nav nav-tabs mb-3" id="payslipTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="structure-tab" data-bs-toggle="tab" data-bs-target="#structure" type="button">
+                                    <i class="fas fa-layer-group me-1"></i> {{ __('HR.SalaryStructure') }}
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="bonuses-tab" data-bs-toggle="tab" data-bs-target="#bonuses" type="button">
+                                    <i class="fas fa-gift me-1"></i> {{ __('HR.Bonuses') }}
+                                    @if($bonuses?->count() > 0)
+                                    <span class="badge bg-success ms-1">{{ $bonuses->count() }}</span>
+                                    @endif
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="deductions-tab" data-bs-toggle="tab" data-bs-target="#deductions" type="button">
+                                    <i class="fas fa-minus-circle me-1"></i> {{ __('HR.Deductions') }}
+                                    @if($deductions?->count() > 0)
+                                    <span class="badge bg-danger ms-1">{{ $deductions->count() }}</span>
+                                    @endif
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="items-tab" data-bs-toggle="tab" data-bs-target="#items" type="button">
+                                    <i class="fas fa-list me-1"></i> {{ __('HR.PayslipItems') }}
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button">
+                                    <i class="fas fa-info-circle me-1"></i> {{ __('HR.EmployeeInfo') }}
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="payslipTabsContent">
+                            
+                            <!-- Tab 1: Salary Structure -->
+                            <div class="tab-pane fade show active" id="structure" role="tabpanel">
+                                @if($salaryStructure)
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="card bg-light border-0 h-100">
+                                            <div class="card-body">
+                                                <h6 class="card-title text-primary">{{ __('HR.Earnings') }}</h6>
+                                                <table class="table table-borderless table-sm mb-0">
+                                                    <tr>
+                                                        <td class="text-muted">{{ __('HR.BasicSalary') }}</td>
+                                                        <td class="text-end fw-semibold">{{ number_format($salaryStructure->basic_salary ?? 0, 2) }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-muted">{{ __('HR.HousingAllowance') }}</td>
+                                                        <td class="text-end text-success">+{{ number_format($salaryStructure->housing_allowance ?? 0, 2) }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-muted">{{ __('HR.TransportAllowance') }}</td>
+                                                        <td class="text-end text-success">+{{ number_format($salaryStructure->transport_allowance ?? 0, 2) }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-muted">{{ __('HR.OtherAllowances') }}</td>
+                                                        <td class="text-end text-success">+{{ number_format($salaryStructure->other_allowances ?? 0, 2) }}</td>
+                                                    </tr>
+                                                    <tr class="border-top">
+                                                        <td class="text-muted fw-bold">{{ __('HR.SubTotalEarnings') }}</td>
+                                                        <td class="text-end fw-bold text-primary">
+                                                            {{ number_format(($salaryStructure->basic_salary ?? 0) + ($salaryStructure->housing_allowance ?? 0) + ($salaryStructure->transport_allowance ?? 0) + ($salaryStructure->other_allowances ?? 0), 2) }}
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card bg-light border-0 h-100">
+                                            <div class="card-body">
+                                                <h6 class="card-title text-danger">{{ __('HR.FixedDeductions') }}</h6>
+                                                <table class="table table-borderless table-sm mb-0">
+                                                    @if(($salaryStructure->fixed_deductions ?? 0) > 0)
+                                                    <tr>
+                                                        <td class="text-muted">{{ __('HR.StructureDeductions') }}</td>
+                                                        <td class="text-end text-danger">-{{ number_format($salaryStructure->fixed_deductions, 2) }}</td>
+                                                    </tr>
+                                                    @else
+                                                    <tr>
+                                                        <td colspan="2" class="text-muted small">{{ __('HR.NoFixedDeductions') }}</td>
+                                                    </tr>
+                                                    @endif
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card bg-primary bg-opacity-10 border-primary h-100">
+                                            <div class="card-body text-center">
+                                                <i class="fas fa-calculator fa-2x text-primary mb-2"></i>
+                                                <h6 class="text-muted">{{ __('HR.CalculatedFromStructure') }}</h6>
+                                                <h3 class="text-primary fw-bold" style="color: #000 !important;">
+                                                    {{ number_format((($salaryStructure->basic_salary ?? 0) + ($salaryStructure->housing_allowance ?? 0) + ($salaryStructure->transport_allowance ?? 0) + ($salaryStructure->other_allowances ?? 0)) - ($salaryStructure->fixed_deductions ?? 0), 2) }} {{ __('HR.EGP') }}
+                                                </h3>
+                                                <small class="text-muted">{{ __('HR.BeforeBonusesDeductions') }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @else
+                                <div class="alert alert-warning mb-0">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    {{ __('HR.NoActiveSalaryStructure') }}
+                                </div>
+                                @endif
+                            </div>
+
+                            <!-- Tab 2: Bonuses -->
+                            <div class="tab-pane fade" id="bonuses" role="tabpanel">
+                                @if($bonuses?->count() > 0)
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>{{ __('HR.Title') }}</th>
+                                                <th>{{ __('HR.Type') }}</th>
+                                                <th>{{ __('HR.Amount') }}</th>
+                                                <th>{{ __('HR.BonusDate') }}</th>
+                                                <th>{{ __('HR.ApprovedBy') }}</th>
+                                                <th>{{ __('HR.Source') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($bonuses as $bonus)
+                                            <tr>
+                                                <td>
+                                                    <strong>{{ $bonus->title }}</strong>
+                                                    @if(isset($bonus->description) && $bonus->description)
+                                                    <br><small class="text-muted">{{ \Illuminate\Support\Str::limit($bonus->description, 50) }}</small>
+                                                    @endif
+                                                </td>
+                                                <td><span class="badge bg-info">{{ $bonus->type_label ?? __('HR.Bonus') }}</span></td>
+                                                <td class="text-success fw-bold">+{{ number_format($bonus->amount, 2) }} {{ __('HR.EGP') }}</td>
+                                                <td>{{ $bonus->bonus_date?->format('d/m/Y') ?? '-' }}</td>
+                                                <td>{{ $bonus->approver?->name ?? '-' }}</td>
+                                                <td>
+                                                    @if(isset($bonus->source) && $bonus->source === 'linked')
+                                                    <span class="badge bg-primary">{{ __('HR.Linked') }}</span>
+                                                    @else
+                                                    <span class="badge bg-secondary">{{ __('HR.Direct') }}</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                        <tfoot class="table-light">
+                                            <tr>
+                                                <th colspan="2" class="text-end">{{ __('HR.TotalBonuses') }}:</th>
+                                                <th class="text-success">+{{ number_format($totalBonuses, 2) }} {{ __('HR.EGP') }}</th>
+                                                <th colspan="3"></th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                                @else
+                                <div class="alert alert-info mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    {{ __('HR.NoBonusesInThisPeriod') }}
+                                </div>
+                                @endif
+                            </div>
+
+                            <!-- Tab 3: Deductions & Installments -->
+                            <div class="tab-pane fade" id="deductions" role="tabpanel">
+                                @if($deductions?->count() > 0)
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>{{ __('HR.Title') }}</th>
+                                                <th>{{ __('HR.Type') }}</th>
+                                                <th>{{ __('HR.TotalAmount') }}</th>
+                                                <th>{{ __('HR.InstallmentValue') }}</th>
+                                                <th>{{ __('HR.DeductedThisPayment') }}</th>
+                                                <th>{{ __('HR.Status') }}</th>
+                                                <th>{{ __('HR.Progress') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($deductions as $deduction)
+                                            <tr class="{{ $deduction->installment_paid ?? false ? 'table-success' : '' }}">
+                                                <td>
+                                                    <strong>{{ $deduction->title }}</strong>
+                                                    @if($deduction->reason)
+                                                    <br><small class="text-muted">{{ \Illuminate\Support\Str::limit($deduction->reason, 40) }}</small>
+                                                    @endif
+                                                    <br>
+                                                    <small class="text-primary">
+                                                        <i class="fas fa-calendar-plus me-1"></i>
+                                                        {{ __('HR.CreatedAt') }}: {{ $deduction->created_at?->format('d/m/Y') }}
+                                                    </small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-warning text-dark">{{ $deduction->type_label ?? __('HR.Deduction') }}</span>
+                                                    @if($deduction->is_installment)
+                                                    <br><small class="text-muted">{{ __('HR.Installment') }}</small>
+                                                    @else
+                                                    <br><small class="text-muted">{{ __('HR.OneTime') }}</small>
+                                                    @endif
+                                                </td>
+                                                <td class="text-danger fw-semibold">
+                                                    {{ number_format($deduction->total_amount ?? 0, 2) }} {{ __('HR.EGP') }}
+                                                </td>
+                                                <td>
+                                                    @if($deduction->is_installment && isset($deduction->current_installment) && $deduction->current_installment)
+                                                    <div class="text-primary fw-bold">
+                                                        <i class="fas fa-coins me-1"></i>
+                                                        {{ number_format($deduction->current_installment->amount ?? 0, 2) }} {{ __('HR.EGP') }}
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-calendar me-1"></i>
+                                                        {{ $deduction->current_installment->due_date?->format('d/m/Y') }}
+                                                    </small>
+                                                    @elseif($deduction->is_installment)
+                                                    <span class="badge bg-secondary">{{ __('HR.NoInstallmentDue') }}</span>
+                                                    @else
+                                                    <span class="badge bg-info">{{ __('HR.FullAmount') }}</span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @if(isset($deduction->installment_paid) && $deduction->installment_paid)
+                                                    <div class="text-success fw-bold">
+                                                        <i class="fas fa-check-circle me-1"></i>
+                                                        {{ number_format($deduction->installment_paid_amount ?? 0, 2) }} {{ __('HR.EGP') }}
+                                                    </div>
+                                                    <small class="text-success">
+                                                        <i class="fas fa-calendar-check me-1"></i>
+                                                        {{ $deduction->installment_paid_date?->format('d/m/Y') }}
+                                                    </small>
+                                                    <br>
+                                                    <span class="badge bg-success mt-1">{{ __('HR.PaidFromSalary') }}</span>
+                                                    @elseif(isset($deduction->amount_this_period) && $deduction->amount_this_period > 0)
+                                                    <div class="text-danger fw-bold">
+                                                        -{{ number_format($deduction->amount_this_period, 2) }} {{ __('HR.EGP') }}
+                                                    </div>
+                                                    <small class="text-muted">{{ __('HR.ScheduledForDeduction') }}</small>
+                                                    @else
+                                                    <span class="badge bg-secondary">{{ __('HR.NotDeducted') }}</span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @php
+                                                        $statusColors = [
+                                                            'active' => 'bg-success',
+                                                            'completed' => 'bg-secondary',
+                                                            'pending' => 'bg-warning text-dark',
+                                                            'cancelled' => 'bg-danger'
+                                                        ];
+                                                    @endphp
+                                                    <span class="badge {{ $statusColors[$deduction->status] ?? 'bg-light' }}">
+                                                        {{ $deduction->status_label ?? $deduction->status }}
+                                                    </span>
+                                                    @if(isset($deduction->installment_paid) && $deduction->installment_paid)
+                                                    <br>
+                                                    <span class="badge bg-success mt-1">
+                                                        <i class="fas fa-check me-1"></i> {{ __('HR.Paid') }}
+                                                    </span>
+                                                    @endif
+                                                </td>
+                                                <td style="min-width: 140px;">
+                                                    <div class="progress" style="height: 22px;">
+                                                        <div class="progress-bar {{ ($deduction->progress_percentage ?? 0) >= 100 ? 'bg-success' : 'bg-danger' }}"
+                                                             role="progressbar"
+                                                             style="width: {{ $deduction->progress_percentage ?? 0 }}%">
+                                                            <small>{{ $deduction->progress_percentage ?? 0 }}%</small>
+                                                        </div>
+                                                    </div>
+                                                    <small class="text-muted d-block mt-1">
+                                                        <i class="fas fa-arrow-down me-1"></i>
+                                                        {{ __('HR.Deducted') }}: {{ number_format($deduction->deducted_amount ?? 0, 2) }}
+                                                    </small>
+                                                    <small class="text-muted d-block">
+                                                        <i class="fas fa-arrow-up me-1"></i>
+                                                        {{ __('HR.Remaining') }}: {{ number_format(($deduction->total_amount ?? 0) - ($deduction->deducted_amount ?? 0), 2) }}
+                                                    </small>
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                        <tfoot class="table-light">
+                                            <tr>
+                                                <th colspan="3" class="text-end">{{ __('HR.TotalDeductionsCreatedInPeriod') }}:</th>
+                                                <th class="text-danger">
+                                                    {{ number_format($deductions->sum('total_amount'), 2) }} {{ __('HR.EGP') }}
+                                                </th>
+                                                <th colspan="3"></th>
+                                            </tr>
+                                            @if(isset($totalInstallmentsPaid) && $totalInstallmentsPaid > 0)
+                                            <tr class="table-success">
+                                                <th colspan="4" class="text-end">
+                                                    <i class="fas fa-check-circle me-1"></i>
+                                                    {{ __('HR.TotalInstallmentsPaidThisPayment') }}:
+                                                </th>
+                                                <th class="text-success fw-bold">
+                                                    {{ number_format($totalInstallmentsPaid, 2) }} {{ __('HR.EGP') }}
+                                                </th>
+                                                <th colspan="2"></th>
+                                            </tr>
+                                            @endif
+                                            <tr class="table-danger">
+                                                <th colspan="4" class="text-end">{{ __('HR.TotalDeductedThisPeriod') }}:</th>
+                                                <th class="text-danger fw-bold">
+                                                    -{{ number_format($totalDeductionsThisPeriod, 2) }} {{ __('HR.EGP') }}
+                                                </th>
+                                                <th colspan="2"></th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                                <!-- Quick Summary Cards -->
+                                <div class="row g-3 mt-3">
+                                    <div class="col-md-4">
+                                        <div class="card border-success bg-success bg-opacity-10">
+                                            <div class="card-body text-center">
+                                                <i class="fas fa-check-circle text-success fa-2x mb-2"></i>
+                                                <h4 class="text-success mb-0" style="color: #000 !important;">{{ number_format($totalInstallmentsPaid ?? 0, 2) }}</h4>
+                                                <small class="text-muted" style="color: #000 !important;">{{ __('HR.InstallmentsPaid') }} ({{ __('HR.EGP') }})</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card border-danger bg-danger bg-opacity-10">
+                                            <div class="card-body text-center">
+                                                <i class="fas fa-minus-circle text-danger fa-2x mb-2"></i>
+                                                <h4 class="text-danger mb-0" style="color: #000 !important;">{{ number_format($totalDeductionsThisPeriod, 2) }}</h4>
+                                                <small class="text-muted" style="color: #000 !important;">{{ __('HR.TotalDeductions') }} ({{ __('HR.EGP') }})</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card border-primary bg-primary bg-opacity-10">
+                                            <div class="card-body text-center">
+                                                <i class="fas fa-list text-primary fa-2x mb-2"></i>
+                                                <h4 class="text-primary mb-0" style="color: #000 !important;">{{ $deductions->count() }}</h4>
+                                                <small class="text-muted" style="color: #000 !important;">{{ __('HR.TotalDeductionRecords') }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @else
+                                <div class="alert alert-info mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    {{ __('HR.NoDeductionsCreatedInThisPeriod') }}
+                                </div>
+                                @endif
+                            </div>
+
+                            <!-- Tab 4: Payslip Items -->
+                            <div class="tab-pane fade" id="items" role="tabpanel">
+                                @if($payslipItems?->isNotEmpty())
+                                <div class="accordion" id="payslipItemsAccordion">
+                                    @foreach($payslipItems as $type => $items)
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button {{ !$loop->first ? 'collapsed' : '' }}"
+                                                    type="button"
+                                                    data-bs-toggle="collapse"
+                                                    data-bs-target="#collapse{{ $type }}">
+                                                <i class="fas fa-{{ $type == 'bonus' ? 'gift text-success' : ($type == 'deduction' ? 'minus-circle text-danger' : 'plus-circle text-info') }} me-2"></i>
+                                                {{ __('HR.' . ucfirst($type)) }} ({{ $items->count() }})
+                                            </button>
+                                        </h2>
+                                        <div id="collapse{{ $type }}"
+                                             class="accordion-collapse collapse {{ $loop->first ? 'show' : '' }}"
+                                             data-bs-parent="#payslipItemsAccordion">
+                                            <div class="accordion-body p-0">
+                                                <table class="table table-sm mb-0">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>{{ __('HR.Description') }}</th>
+                                                            <th>{{ __('HR.Amount') }}</th>
+                                                            <th>{{ __('HR.Reference') }}</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach($items as $item)
+                                                        <tr>
+                                                            <td>{{ $item->description ?? $item->reference?->title ?? '-' }}</td>
+                                                            <td class="{{ $item->type == 'deduction' ? 'text-danger' : 'text-success' }} fw-bold">
+                                                                {{ $item->type == 'deduction' ? '-' : '+' }}{{ number_format($item->amount, 2) }} {{ __('HR.EGP') }}
+                                                            </td>
+                                                            <td>
+                                                                @if($item->reference)
+                                                                <span class="badge bg-secondary">
+                                                                    {{ class_basename(get_class($item->reference)) }} #{{ \Illuminate\Support\Str::limit($item->reference_id, 8, '') }}
+                                                                </span>
+                                                                @else
+                                                                <span class="text-muted">{{ __('HR.SystemGenerated') }}</span>
+                                                                @endif
+                                                            </td>
+                                                        </tr>
+                                                        @endforeach
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                </div>
+                                @else
+                                <div class="alert alert-secondary mb-0">
+                                    <i class="fas fa-list me-2"></i>
+                                    {{ __('HR.NoAdditionalItemsInPayslip') }}
+                                </div>
+                                @endif
+                            </div>
+
+                            <!-- Tab 5: Employee Info -->
+                            <div class="tab-pane fade" id="info" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <th class="text-muted">{{ __('HR.FullName') }}</th>
+                                                <td>{{ $payslip->staff?->first_name }} {{ $payslip->staff?->last_name }}</td>
+                                            </tr>
+                                            @if($payslip->staff?->employee_number)
+                                            <tr>
+                                                <th class="text-muted">{{ __('HR.EmployeeNumber') }}</th>
+                                                <td><span class="badge bg-secondary">#{{ $payslip->staff->employee_number }}</span></td>
+                                            </tr>
+                                            @endif
+                                            @if($payslip->staff?->email)
+                                            <tr>
+                                                <th class="text-muted">{{ __('HR.Email') }}</th>
+                                                <td>{{ $payslip->staff->email }}</td>
+                                            </tr>
+                                            @endif
+                                            @if($payslip->staff?->phone)
+                                            <tr>
+                                                <th class="text-muted">{{ __('HR.Phone') }}</th>
+                                                <td>{{ $payslip->staff->phone }}</td>
+                                            </tr>
+                                            @endif
+                                        </table>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <table class="table table-borderless">
+                                            @if($payslip->staff?->department)
+                                            <tr>
+                                                <th class="text-muted">{{ __('HR.Department') }}</th>
+                                                <td>{{ $payslip->staff->department->name_ar ?? $payslip->staff->department->name_en }}</td>
+                                            </tr>
+                                            @endif
+                                            @if($payslip->staff?->position)
+                                            <tr>
+                                                <th class="text-muted">{{ __('HR.Position') }}</th>
+                                                <td>{{ $payslip->staff->position }}</td>
+                                            </tr>
+                                            @endif
+                                            <tr>
+                                                <th class="text-muted">{{ __('HR.PaymentStatus') }}</th>
+                                                <td><span class="badge {{ $statusInfo['class'] }}">{{ $statusInfo['label'] }}</span></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Final Calculation Footer -->
+                        <div class="mt-4 pt-3 border-top">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h6 class="text-muted mb-2">{{ __('HR.CalculationSummary') }}</h6>
+                                    <div class="d-flex flex-wrap gap-3 small">
+                                        <span><i class="fas fa-plus text-success me-1"></i> {{ __('HR.Base') }}: {{ number_format($salaryStructure?->basic_salary ?? $payslip->gross_salary ?? 0, 2) }}</span>
+                                        <span><i class="fas fa-plus text-success me-1"></i> {{ __('HR.Allowances') }}: {{ number_format($totalAllowances, 2) }}</span>
+                                        <span><i class="fas fa-plus text-info me-1"></i> {{ __('HR.Bonuses') }}: {{ number_format($totalBonuses, 2) }}</span>
+                                        <span><i class="fas fa-minus text-danger me-1"></i> {{ __('HR.FixedDeductions') }}: {{ number_format($salaryStructure?->fixed_deductions ?? 0, 2) }}</span>
+                                        <span><i class="fas fa-minus text-danger me-1"></i> {{ __('HR.PeriodDeductions') }}: {{ number_format($totalDeductionsThisPeriod, 2) }}</span>
+                                        @if(isset($totalInstallmentsPaid) && $totalInstallmentsPaid > 0)
+                                        <span><i class="fas fa-check-circle text-success me-1"></i> {{ __('HR.InstallmentsPaid') }}: {{ number_format($totalInstallmentsPaid, 2) }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <div class="d-inline-block text-end">
+                                        <small class="text-muted d-block">{{ __('HR.FinalNetSalary') }}</small>
+                                        <h3 class="text-primary fw-bold mb-0">
+                                            {{ number_format($payslip->net_salary ?? 0, 2) }} {{ __('HR.EGP') }}
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-center mt-4 gap-2">
+                    <a href="{{ route('HR.manager.payroll.payslips.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right me-2"></i> {{ __('HR.BackToList') }}
+                    </a>
+                    @if(Auth::guard('admin')->user()->hasPermission('print_payslip'))
+                        <a href="{{ route('HR.manager.payroll.payslips.print', $payslip->id) }}" class="btn btn-info" target="_blank">
+                            <i class="fas fa-print me-2"></i> {{ __('HR.Print') }}
+                        </a>
+                    @endif
+                    @if(Auth::guard('admin')->user()->hasPermission('approve_payslip') && $payslip->status === 'draft')
+                        <form action="{{ route('HR.manager.payroll.payslips.approve', $payslip->id) }}" method="POST" class="d-inline">
+                            @csrf
+                            <button type="submit" class="btn btn-success" onclick="return confirm('{{ __('HR.ConfirmApprovePayslip') }}')">
+                                <i class="fas fa-check me-2"></i> {{ __('HR.Approve') }}
+                            </button>
+                        </form>
+                    @endif
+                    @if(Auth::guard('admin')->user()->hasPermission('edit_payslips') && in_array($payslip->status, ['draft', 'approved']))
+                        <a href="{{ route('HR.manager.payroll.payslips.edit', $payslip->id) }}" class="btn btn-warning">
+                            <i class="fas fa-edit me-2"></i> {{ __('HR.Edit') }}
+                        </a>
+                    @endif
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    // Auto-hide alerts after 5 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // P to print
+        if (e.key.toLowerCase() === 'p' && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            const printBtn = document.querySelector('a[href*="/print"]');
+            if (printBtn) {
+                window.open(printBtn.href, '_blank');
+            }
+        }
+        // A to approve (if draft)
+        if (e.key.toLowerCase() === 'a' && !e.ctrlKey && !e.metaKey) {
+            const approveBtn = document.querySelector('button[type="submit"]');
+            if (approveBtn && approveBtn.offsetParent !== null) {
+                e.preventDefault();
+                if (confirm('{{ __("HR.ConfirmApprovePayslip") }}')) {
+                    approveBtn.click();
+                }
+            }
+        }
+        // Escape to go back
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            window.location.href = "{{ route('HR.manager.payroll.payslips.index') }}";
+        }
+    });
+</script>
+@endpush

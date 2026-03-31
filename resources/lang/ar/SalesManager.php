@@ -1,0 +1,96 @@
+<?php
+
+return [
+    'LeadSources' => 'مصادر العملاء المحتملين',
+    'AddNew' => 'إضافة جديد',
+    'Refresh' => 'تحديث',
+    'Trashed' => 'المعاد حذفها',
+
+    'TotalLeads' => 'إجمالي العملاء المحتملين',
+    'QualifiedLeads' => 'العملاء المؤهلين',
+    'OverallConversion' => 'معدل التحويل الكلي',
+    'CostPerLead' => 'التكلفة لكل عميل محتمل',
+
+    'Search' => 'بحث',
+    'SearchByName' => 'ابحث بالاسم...',
+    'Category' => 'الفئة',
+    'AllCategories' => 'جميع الفئات',
+    'Filter' => 'تصفية',
+    'Reset' => 'إعادة تعيين',
+
+    'Source' => 'المصدر',
+    'Leads' => 'العملاء',
+    'Qualified' => 'المؤهلون',
+    'Conversion' => 'معدل التحويل',
+    'Cost' => 'التكلفة',
+    'ROI' => 'العائد على الاستثمار',
+    'Actions' => 'الإجراءات',
+
+    'Edit' => 'تعديل',
+    'RefreshStats' => 'تحديث الإحصائيات',
+    'Delete' => 'حذف',
+
+    'ConfirmRefresh' => 'هل أنت متأكد أنك تريد تحديث إحصائيات مصدر العملاء هذا؟',
+    'ConfirmDelete' => 'هل أنت متأكد أنك تريد حذف مصدر العملاء هذا؟ لا يمكن التراجع عن هذه العملية.',
+
+    'NoLeadSourcesFound' => 'لم يتم العثور على مصادر عملاء.',
+
+    'KeyInsights' => 'رؤى رئيسية',
+    'BestROI' => 'أفضل عائد على الاستثمار',
+    'Conversion' => 'معدل التحويل',
+    'Lead' => 'عميل محتمل',
+    'FreeLeads' => 'عملاء مجانيون',
+    'Brings' => 'يجلب',
+    'OfLeadsAtZeroCost' => '% من العملاء بدون أي تكلفة',
+    'Optimize' => 'تحسين',
+    'FacebookAdsConsiderPausing' => 'إعلانات فيسبوك – يُوصى بإيقافها مؤقتًا بسبب انخفاض العائد.',
+    'Scale' => 'توسيع',
+    'IncreaseWhatsAppBudget' => 'زيادة ميزانية حملات الواتساب – معدل تحويل مرتفع وتكلفة منخفضة.',
+ 
+    'AddNewLeadSource'        => 'إضافة مصدر عميل محتمل جديد',
+    'BackToList'              => 'العودة إلى القائمة',
+    'NameEN'                  => 'الاسم (بالإنجليزية) *',
+    'NameAR'                  => 'الاسم (بالعربية) *',
+    'DescriptionEN'           => 'الوصف (بالإنجليزية)',
+    'DescriptionAR'           => 'الوصف (بالعربية)',
+    'Category'                => 'التصنيف',
+    'ExDigitalSocial'         => 'مثال: رقمي، وسائل التواصل الاجتماعي، فعاليات',
+    'TotalCost'               => 'إجمالي التكلفة',
+    'TotalRevenue'            => 'إجمالي الإيرادات',
+    'OptionalForROI'          => 'اختياري – يُستخدم لحساب العائد على الاستثمار (ROI)',
+    'Settings'                => 'الإعدادات',
+    'Active'                  => 'نشط',
+    'Trackable'               => 'قابل للتتبع',
+    'ManualEntryAllowed'      => 'السماح بالإدخال اليدوي',
+    'TrackableHelp'           => 'إذا تم التفعيل، سيتم تتبع هذا المصدر في التقارير والتحليلات.',
+    'Cancel'                  => 'إلغاء',
+    'CreateLeadSource'        => 'إنشاء مصدر عميل محتمل', 
+
+
+    
+    'LeadSources'        => 'مصادر العملاء المحتملين',
+    'EditLeadSource'     => 'تعديل مصدر عميل محتمل',
+    'UpdateLeadSource'   => 'تحديث مصدر العميل',
+
+    'TrashedLeadSources'      => 'المصادر المحذوفة',
+    'BackToActiveList'        => 'العودة إلى القائمة النشطة',
+    'NoTrashedLeadSources'    => 'لا توجد مصادر محذوفة.',
+    'DeletedAt'               => 'تاريخ الحذف',
+    'Actions'                 => 'الإجراءات',
+    'Restore'                 => 'استعادة',
+    'ForceDelete'             => 'حذف نهائي',
+    'ConfirmRestore'          => 'هل أنت متأكد أنك تريد استعادة مصدر العميل هذا؟',
+    'ConfirmForceDelete'      => 'لا يمكن التراجع عن هذا الإجراء. هل أنت متأكد أنك تريد حذف مصدر العميل نهائيًا؟',
+
+    'Program' => 'البرنامج',
+    'Student' => 'الطالب',
+    'Status' => 'الحالة',
+    'AssignedTo' => 'موكول الى',
+    'CreatedAt' => 'تاريخ التسجيل',
+    'NoAssignedLeadsFound' => 'لم يتم إسناد اى طالب اليه',
+    'SearchByNameOrPhone' => 'ابحث بالاسم او رقم هاتف الخاص بالطالب',
+    'AllSources' => 'كل المصادر',
+    'AllAgents' => 'كل الوكلاء',
+    'AssignedLeads' => 'الطلاب الموكلين',
+
+];

@@ -1,0 +1,23 @@
+<?php
+return [
+    'price' => 'Price',
+    'stock' => 'Stock',
+    'description' => 'Description',
+    'specifications' => 'Specifications',
+    'close' => 'Close',
+    'no_description' => 'No description available',
+    'ShopNow' => 'Shop Now',
+    'ReadBlogs' => 'Read Blogs',
+    'ViewAll' => 'View All',
+    'ProductAttributes' => 'Product Attributes',
+    'NoAttributes' => 'No attributes available for this product.',
+    'ProductDetails'=>'Product Details',
+    'AddToCart'=>'Add To Cart',
+    'image'    => 'Image',
+    'Name'     => 'Product Name',
+    'size'     => 'Size',
+    'Quantity' => 'Quantity',
+    'Price'    => 'Price',
+    'Total'    => 'Total',
+    'Deleate'  => 'Delete',
+];

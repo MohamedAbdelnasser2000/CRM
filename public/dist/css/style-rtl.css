@@ -1,0 +1,799 @@
+/********** Template CSS للغة العربية - دعم RTL **********/
+:root {
+    --primary: #06BBCC;
+    --light: #F0FBFC;
+    --dark: #181d38;
+}
+
+/* قواعد أساسية للاتجاه RTL */
+*[dir="rtl"],
+html[dir="rtl"] body,
+html[dir="rtl"] {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+.fw-medium {
+    font-weight: 600 !important;
+}
+
+.fw-semi-bold {
+    font-weight: 700 !important;
+}
+
+.back-to-top {
+    position: fixed;
+    display: none;
+    left: 45px !important; /* تغيير من right إلى left */
+    right: auto !important;
+    bottom: 45px;
+    z-index: 99;
+}
+
+
+/*** Spinner ***/
+#spinner {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .5s ease-out, visibility 0s linear .5s;
+    z-index: 99999;
+}
+
+#spinner.show {
+    transition: opacity .5s ease-out, visibility 0s linear 0s;
+    visibility: visible;
+    opacity: 1;
+}
+
+
+/*** Button ***/
+.btn {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    transition: .5s;
+}
+
+.btn.btn-primary,
+.btn.btn-secondary {
+    color: #FFFFFF;
+}
+
+.btn-square {
+    width: 38px;
+    height: 38px;
+}
+
+.btn-sm-square {
+    width: 32px;
+    height: 32px;
+}
+
+.btn-lg-square {
+    width: 48px;
+    height: 48px;
+}
+
+.btn-square,
+.btn-sm-square,
+.btn-lg-square {
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: normal;
+    border-radius: 0px;
+}
+
+
+/*** Navbar - إصلاحات للغة العربية ***/
+.navbar .dropdown-toggle::after {
+    border: none;
+    content: "\f107";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    vertical-align: middle;
+    margin-right: 8px !important; /* تغيير من left إلى right */
+    margin-left: 0 !important;
+}
+
+.navbar-light .navbar-nav .nav-link {
+    margin-left: 30px !important; /* تغيير من right إلى left */
+    margin-right: 0 !important;
+    padding: 25px 0;
+    color: #FFFFFF;
+    font-size: 15px;
+    text-transform: uppercase;
+    outline: none;
+}
+
+.navbar-light .navbar-nav .nav-link:hover,
+.navbar-light .navbar-nav .nav-link.active {
+    color: var(--primary);
+}
+
+@media (max-width: 991.98px) {
+    .navbar-light .navbar-nav .nav-link  {
+        margin-left: 0 !important;
+        padding: 10px 0;
+    }
+
+    .navbar-light .navbar-nav {
+        border-top: 1px solid #EEEEEE;
+    }
+}
+
+.navbar-light .navbar-brand,
+.navbar-light a.btn {
+    height: 75px;
+}
+
+.navbar-light .navbar-nav .nav-link {
+    color: var(--dark);
+    font-weight: 500;
+}
+
+.navbar-light.sticky-top {
+    top: -100px;
+    transition: .5s;
+}
+
+@media (min-width: 992px) {
+    .navbar .nav-item .dropdown-menu {
+        display: block;
+        margin-top: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition: .5s;
+        text-align: right !important;
+        left: auto !important;
+        right: 0 !important;
+    }
+
+    .navbar .dropdown-menu.fade-down {
+        top: 100%;
+        transform: rotateX(-75deg);
+        transform-origin: 0% 0%;
+    }
+
+    .navbar .nav-item:hover .dropdown-menu {
+        top: 100%;
+        transform: rotateX(0deg);
+        visibility: visible;
+        transition: .5s;
+        opacity: 1;
+    }
+}
+
+
+/*** Header carousel - إصلاحات للعربية ***/
+@media (max-width: 768px) {
+    .header-carousel .owl-carousel-item {
+        position: relative;
+        min-height: 500px;
+    }
+    
+    .header-carousel .owl-carousel-item img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.header-carousel .owl-nav {
+    position: absolute;
+    top: 50%;
+    left: 8% !important; /* تغيير من right إلى left */
+    right: auto !important;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+}
+
+.header-carousel .owl-nav .owl-prev,
+.header-carousel .owl-nav .owl-next {
+    margin: 7px 0;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    background: transparent;
+    border: 1px solid #FFFFFF;
+    font-size: 22px;
+    transition: .5s;
+}
+
+.header-carousel .owl-nav .owl-prev:hover,
+.header-carousel .owl-nav .owl-next:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.page-header {
+    background: linear-gradient(rgba(24, 29, 56, .7), rgba(24, 29, 56, .7)), url(../img/carousel-1.jpg);
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.page-header-inner {
+    background: rgba(15, 23, 43, .7);
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    color: var(--light);
+    float: right !important; /* إصلاح للعربية */
+    padding-left: 0.5rem !important;
+    padding-right: 0 !important;
+}
+
+
+/*** Section Title - إصلاحات للعربية ***/
+.section-title {
+    position: relative;
+    display: inline-block;
+    text-transform: uppercase;
+}
+
+.section-title::before {
+    position: absolute;
+    content: "";
+    width: calc(100% + 80px);
+    height: 2px;
+    top: 4px;
+    right: -40px !important; /* تغيير من left إلى right */
+    left: auto !important;
+    background: var(--primary);
+    z-index: -1;
+}
+
+.section-title::after {
+    position: absolute;
+    content: "";
+    width: calc(100% + 120px);
+    height: 2px;
+    bottom: 5px;
+    right: -60px !important; /* تغيير من left إلى right */
+    left: auto !important;
+    background: var(--primary);
+    z-index: -1;
+}
+
+.section-title.text-start::before {
+    width: calc(100% + 40px);
+    right: 0 !important; /* تغيير من left إلى right */
+    left: auto !important;
+}
+
+.section-title.text-start::after {
+    width: calc(100% + 60px);
+    right: 0 !important; /* تغيير من left إلى right */
+    left: auto !important;
+}
+
+/* إضافة قاعدة جديدة للعربية */
+.section-title.text-end::before {
+    width: calc(100% + 40px);
+    left: 0 !important;
+    right: auto !important;
+}
+
+.section-title.text-end::after {
+    width: calc(100% + 60px);
+    left: 0 !important;
+    right: auto !important;
+}
+
+
+/*** Service ***/
+.service-item {
+    background: var(--light);
+    transition: .5s;
+}
+
+.service-item:hover {
+    margin-top: -10px;
+    background: var(--primary);
+}
+
+.service-item * {
+    transition: .5s;
+}
+
+.service-item:hover * {
+    color: var(--light) !important;
+}
+
+
+/*** Categories & Courses ***/
+.category img,
+.course-item img {
+    transition: .5s;
+}
+
+.category a:hover img,
+.course-item:hover img {
+    transform: scale(1.1);
+}
+
+
+/*** Team ***/
+.team-item img {
+    transition: .5s;
+}
+
+.team-item:hover img {
+    transform: scale(1.1);
+}
+
+
+/*** Testimonial - إصلاحات للعربية ***/
+.testimonial-carousel::before {
+    position: absolute;
+    content: "";
+    top: 0;
+    right: 0 !important; /* تغيير من left إلى right */
+    left: auto !important;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(to left, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%) !important;
+    z-index: 1;
+}
+
+.testimonial-carousel::after {
+    position: absolute;
+    content: "";
+    top: 0;
+    left: 0 !important; /* تغيير من right إلى left */
+    right: auto !important;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(to right, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%) !important;
+    z-index: 1;
+}
+
+@media (min-width: 768px) {
+    .testimonial-carousel::before,
+    .testimonial-carousel::after {
+        width: 200px;
+    }
+}
+
+@media (min-width: 992px) {
+    .testimonial-carousel::before,
+    .testimonial-carousel::after {
+        width: 300px;
+    }
+}
+
+.testimonial-carousel .owl-item .testimonial-text,
+.testimonial-carousel .owl-item.center .testimonial-text * {
+    transition: .5s;
+    text-align: right !important;
+}
+
+.testimonial-carousel .owl-item.center .testimonial-text {
+    background: var(--primary) !important;
+}
+
+.testimonial-carousel .owl-item.center .testimonial-text * {
+    color: #FFFFFF !important;
+}
+
+.testimonial-carousel .owl-dots {
+    margin-top: 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.testimonial-carousel .owl-dot {
+    position: relative;
+    display: inline-block;
+    margin: 0 5px;
+    width: 15px;
+    height: 15px;
+    border: 1px solid #CCCCCC;
+    transition: .5s;
+}
+
+.testimonial-carousel .owl-dot.active {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+
+/*** Footer - إصلاحات كاملة للعربية ***/
+.footer .btn.btn-social {
+    margin-left: 5px !important; /* تغيير من right إلى left */
+    margin-right: 0 !important;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--light);
+    font-weight: normal;
+    border: 1px solid #FFFFFF;
+    border-radius: 35px;
+    transition: .3s;
+}
+
+.footer .btn.btn-social:hover {
+    color: var(--primary);
+}
+
+.footer .btn.btn-link {
+    display: block;
+    margin-bottom: 5px;
+    padding: 0;
+    text-align: right !important; /* تغيير من left إلى right */
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: normal;
+    text-transform: capitalize;
+    transition: .3s;
+}
+
+.footer .btn.btn-link::before {
+    position: relative;
+    content: "\f104" !important; /* تغيير السهم ليشير لليسار */
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-left: 10px !important; /* تغيير من right إلى left */
+    margin-right: 0 !important;
+    float: left !important;
+}
+
+.footer .btn.btn-link:hover {
+    letter-spacing: 1px;
+    box-shadow: none;
+}
+
+.footer .copyright {
+    padding: 25px 0;
+    font-size: 15px;
+    border-top: 1px solid rgba(256, 256, 256, .1);
+    text-align: right !important;
+}
+
+.footer .copyright a {
+    color: var(--light);
+}
+
+.footer .footer-menu a {
+    margin-left: 15px !important; /* تغيير من right إلى left */
+    margin-right: 0 !important;
+    padding-left: 15px !important;
+    padding-right: 0 !important;
+    border-left: 1px solid rgba(255, 255, 255, .1) !important; /* تغيير من right إلى left */
+    border-right: none !important;
+}
+
+.footer .footer-menu a:first-child {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    border-left: none !important;
+}
+
+.footer .footer-menu a:last-child {
+    border-left: 1px solid rgba(255, 255, 255, .1) !important;
+}
+
+.navbar-logo {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+}
+
+/*** إصلاحات إضافية للغة العربية ***/
+
+/* إصلاحات للهوامش والمسافات */
+.ml-1, .ml-2, .ml-3, .ml-4, .ml-5,
+.ms-1, .ms-2, .ms-3, .ms-4, .ms-5 {
+    margin-right: inherit !important;
+    margin-left: 0 !important;
+}
+
+.mr-1, .mr-2, .mr-3, .mr-4, .mr-5,
+.me-1, .me-2, .me-3, .me-4, .me-5 {
+    margin-left: inherit !important;
+    margin-right: 0 !important;
+}
+
+.pl-1, .pl-2, .pl-3, .pl-4, .pl-5,
+.ps-1, .ps-2, .ps-3, .ps-4, .ps-5 {
+    padding-right: inherit !important;
+    padding-left: 0 !important;
+}
+
+.pr-1, .pr-2, .pr-3, .pr-4, .pr-5,
+.pe-1, .pe-2, .pe-3, .pe-4, .pe-5 {
+    padding-left: inherit !important;
+    padding-right: 0 !important;
+}
+
+/* إصلاحات للنصوص */
+.text-left {
+    text-align: right !important;
+}
+
+.text-right {
+    text-align: left !important;
+}
+
+.text-start {
+    text-align: right !important;
+}
+
+.text-end {
+    text-align: left !important;
+}
+
+/* إصلاحات للقوائم */
+.list-group-item {
+    text-align: right !important;
+}
+
+/* إصلاحات للأيقونات */
+.fa-angle-left:before {
+    content: "\f105" !important; /* تحويل السهم لليسين */
+}
+
+.fa-angle-right:before {
+    content: "\f104" !important; /* تحويل السهم لليمين */
+}
+
+/* إصلاحات للنماذج */
+.form-check {
+    padding-right: 1.5em !important;
+    padding-left: 0 !important;
+}
+
+.form-check-input {
+    margin-right: -1.5em !important;
+    margin-left: 0 !important;
+    float: right !important;
+}
+
+.form-check-label {
+    padding-right: 0.5em !important;
+    padding-left: 0 !important;
+}
+
+/* إصلاحات للشبكات (Grid) */
+.row {
+    direction: rtl !important;
+}
+
+/* إصلاحات للبطاقات (Cards) */
+.card {
+    text-align: right !important;
+}
+
+.card-header {
+    text-align: right !important;
+}
+
+/* إصلاحات للجداول */
+table {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+th, td {
+    text-align: right !important;
+}
+
+/* إصلاحات للوسوم (Badges) */
+.badge {
+    direction: rtl !important;
+}
+
+/* إصلاحات للأزرار في المجموعات */
+.btn-group > .btn:not(:first-child),
+.btn-group > .btn-group:not(:first-child) {
+    margin-right: -1px !important;
+    margin-left: 0 !important;
+    border-radius: 0.375rem 0 0 0.375rem !important;
+}
+
+.btn-group > .btn:not(:last-child):not(.dropdown-toggle),
+.btn-group > .btn-group:not(:last-child) > .btn {
+    border-radius: 0 0.375rem 0.375rem 0 !important;
+} 
+/* تحسين عرض الكاروسيل للشاشة الكاملة */
+.container-fluid.p-0 {
+    width: 100% !important;
+    overflow: hidden !important;
+}
+
+.owl-carousel.header-carousel {
+    height: 100vh !important; /* ارتفاع كامل للشاشة */
+    max-height: 100vh !important;
+}
+
+.owl-carousel-item {
+    height: 100vh !important;
+    max-height: 100vh !important;
+}
+
+.owl-carousel-item img {
+    width: 100% !important;
+    height: 100vh !important; /* ارتفاع ثابت */
+    max-height: 100vh !important;
+    object-fit: cover !important; /* لتغطية المساحة دون تشويه */
+    object-position: center center !important;
+}
+
+/* للتأكد من أن الطبقة الشفافة تغطي الصورة كاملة */
+.position-absolute.top-0.start-0 {
+    height: 100vh !important;
+    max-height: 100vh !important;
+}
+
+/* تحسينات للشاشات الصغيرة */
+@media (max-width: 768px) {
+    .owl-carousel.header-carousel,
+    .owl-carousel-item,
+    .owl-carousel-item img,
+    .position-absolute.top-0.start-0 {
+        height: 70vh !important;
+        max-height: 70vh !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .owl-carousel.header-carousel,
+    .owl-carousel-item,
+    .owl-carousel-item img,
+    .position-absolute.top-0.start-0 {
+        height: 60vh !important;
+        max-height: 60vh !important;
+    }
+}
+.btn-primary {
+    color: #fff;
+    background-color: #06BBCC !important;
+    border-color: #06BBCC !important;
+}
+.text-primary {
+    color: #06BBCC !important;
+}
+
+/*** Footer ***/
+/*** Footer - إصلاحات كاملة للعربية ***/
+.footer .btn.btn-social {
+    margin-left: 5px !important; /* تغيير من right إلى left */
+    margin-right: 0 !important;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--light);
+    font-weight: normal;
+    border: 1px solid #FFFFFF;
+    border-radius: 35px;
+    transition: .3s;
+}
+
+.footer .btn.btn-social:hover {
+    color: var(--primary);
+    transform: scale(1.1); /* إضافة تأثير إضافي */
+}
+
+.footer .btn.btn-link {
+    display: block;
+    margin-bottom: 5px;
+    padding: 0;
+    text-align: right !important; /* تغيير من left إلى right */
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: normal;
+    text-transform: capitalize;
+    transition: .3s;
+    direction: rtl !important;
+}
+
+/* تغيير اتجاه السهم للعربية */
+.footer .btn.btn-link::before {
+    position: relative;
+    content: "\f104" !important; /* تغيير السهم لليسار (\f105 → \f104) */
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    margin-left: 10px !important; /* تغيير من right إلى left */
+    margin-right: 0 !important;
+    float: right !important; /* لضبط المحاذاة */
+}
+
+.footer .btn.btn-link:hover {
+    letter-spacing: 0.5px; /* تقليل التباعد للعربية */
+    padding-right: 5px; /* إضافة مسافة من اليمين */
+    transform: translateX(-5px); /* تحريك بسيط لليسار */
+    box-shadow: none;
+}
+
+.footer .copyright {
+    padding: 25px 0;
+    font-size: 15px;
+    border-top: 1px solid rgba(256, 256, 256, .1);
+    text-align: right !important;
+    direction: rtl !important;
+}
+
+.footer .copyright a {
+    color: var(--light);
+    text-decoration: none;
+    transition: color .3s;
+}
+
+.footer .copyright a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+/* إصلاح القائمة الجانبية للعربية */
+.footer .footer-menu a {
+    margin-left: 15px !important; /* تغيير من right إلى left */
+    margin-right: 0 !important;
+    padding-left: 15px !important; /* تغيير من right إلى left */
+    padding-right: 0 !important;
+    border-left: 1px solid rgba(255, 255, 255, .1) !important; /* تغيير من right إلى left */
+    border-right: none !important;
+}
+
+.footer .footer-menu a:first-child {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    border-left: none !important;
+}
+
+/* إذا كان هناك عنصر أخير في القائمة */
+.footer .footer-menu a:last-child {
+    margin-left: 15px !important;
+    padding-left: 15px !important;
+    border-left: 1px solid rgba(255, 255, 255, .1) !important;
+}
+.service-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.service-card .p-4 {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+/* تحديد ارتفاع ثابت للكارت (اختياري) */
+/* إذا أردت ارتفاعًا ثابتًا بدلًا من "مرونة"، فاستخدم هذا: */
+/*
+.service-card {
+    height: 320px; 
+    display: flex;
+    flex-direction: column;
+}
+*/
+
+.service-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.service-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.95rem;
+}
